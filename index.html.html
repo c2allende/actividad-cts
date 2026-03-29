@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actividad CTS: El Impacto de las Profesiones</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --secondary: #1e293b;
+            --accent: #0ea5e9;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --border: #334155;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--primary);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 850px;
+            width: 100%;
+            background-color: var(--secondary);
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        header {
+            background-color: rgba(14, 165, 233, 0.1);
+            padding: 25px;
+            border-bottom: 2px solid var(--accent);
+            text-align: center;
+        }
+
+        h1 { margin: 0; color: var(--accent); font-size: 1.8rem; }
+
+        .section { padding: 30px; display: none; }
+        .section.active { display: block; animation: fadeIn 0.4s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .grid-roles {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .role-card, .decision-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: center;
+        }
+
+        .role-card:hover, .decision-card:hover {
+            border-color: var(--accent);
+            background: rgba(14, 165, 233, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .role-card h3 { margin: 5px 0; font-size: 1.1rem; color: var(--accent); }
+
+        .btn {
+            background: var(--accent);
+            color: var(--primary);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            display: block;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .feedback-panel {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+            border: 2px solid;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .score-display {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 25px;
+            border: 1px solid var(--border);
+        }
+
+        .score-item { text-align: center; }
+        .score-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; }
+        .score-value { font-size: 1.4rem; font-weight: bold; color: var(--accent); display: block; }
+
+        @media (max-width: 600px) { .grid-roles { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Ciencia, Tecnología y Sociedad</h1>
+        <p>Simulador de Ética y Desarrollo Profesional</p>
+    </header>
+
+    <div id="intro" class="section active">
+        <h2>Responsabilidad en la Innovación</h2>
+        <p>Toda profesión se ve impactada por los avances científicos. Tu rol no es solo usar la tecnología, sino asegurar que su aplicación aporte al bienestar social y respete los valores éticos.</p>
+        <p>Selecciona un campo profesional para comenzar la evaluación.</p>
+        <button class="btn" onclick="showSection('roles')">Seleccionar Profesión</button>
+    </div>
+
+    <div id="roles" class="section">
+        <h2>Elige un Perfil</h2>
+        <div class="grid-roles">
+            <div class="role-card" onclick="selectRole('maestro')"><h3>Maestro(a)</h3><p>IA en el aula</p></div>
+            <div class="role-card" onclick="selectRole('medico')"><h3>Médico</h3><p>Telemedicina y Bioética</p></div>
+            <div class="role-card" onclick="selectRole('abogado')"><h3>Abogado</h3><p>Evidencia Digital</p></div>
+            <div class="role-card" onclick="selectRole('contador')"><h3>Contador</h3><p>Automatización Financiera</p></div>
+            <div class="role-card" onclick="selectRole('legislador')"><h3>Legislador</h3><p>Política Científica</p></div>
+            <div class="role-card" onclick="selectRole('ingeniero')"><h3>Ingeniero(a)</h3><p>Automatización IA</p></div>
+        </div>
+    </div>
+
+    <div id="scenario" class="section">
+        <h2 id="sc-title"></h2>
+        <p id="sc-context" style="font-style: italic; color: var(--text-muted); margin-bottom: 20px;"></p>
+        <p id="sc-question" style="font-weight: bold; font-size: 1.1rem;"></p>
+        
+        <div id="options-container"></div>
+
+        <div id="feedback" class="feedback-panel">
+            <p id="fb-text"></p>
+            <button class="btn" onclick="nextStep()">Continuar</button>
+        </div>
+
+        <div class="score-display">
+            <div class="score-item"><span class="score-label">Tecnología</span><span id="s-tech" class="score-value">0</span></div>
+            <div class="score-item"><span class="score-label">Sociedad</span><span id="s-social" class="score-value">0</span></div>
+            <div class="score-item"><span class="score-label">Ética</span><span id="s-ethical" class="score-value">0</span></div>
+        </div>
+    </div>
+
+    <div id="results" class="section">
+        <h2>Veredicto Profesional CTS</h2>
+        <p>Tu balance final como profesional responsable de la innovación:</p>
+        <div class="score-display">
+            <div class="score-item"><span class="score-label">Uso Técnico</span><span id="r-tech" class="score-value">0</span></div>
+            <div class="score-item"><span class="score-label">Valor Social</span><span id="r-social" class="score-value">0</span></div>
+            <div class="score-item"><span class="score-label">Compromiso Ético</span><span id="r-ethical" class="score-value">0</span></div>
+        </div>
+        <p id="verdict" style="margin-top: 30px; font-size: 1.2rem; text-align: center; border: 1px solid var(--border); padding: 20px; border-radius: 8px;"></p>
+        <button class="btn" onclick="location.reload()">Reiniciar Simulación</button>
+    </div>
+</div>
+
+<script>
+    const content = {
+        maestro: [{
+            title: "IA Generativa en el Aula",
+            context: "Tus estudiantes usan IA para escribir ensayos. La dirección sugiere prohibir la tecnología.",
+            question: "¿Qué postura adoptas ante esta innovación?",
+            options: [
+                { t: "Prohibir su uso", s: {tech:0, soc:-5, eth:5}, fb: "Evitas el plagio inmediato, pero dejas a tus estudiantes rezagados ante una competencia tecnológica necesaria.", color: "#f59e0b" },
+                { t: "Integrarla éticamente", s: {tech:10, soc:10, eth:10}, fb: "Excelente. Enseñas a usar la ciencia como herramienta de apoyo, fomentando el pensamiento crítico.", color: "#22c55e" }
+            ]
+        }],
+        medico: [{
+            title: "Algoritmos de Diagnóstico",
+            context: "Una IA recomienda un tratamiento costoso, pero tu experiencia clínica te dicta algo diferente.",
+            question: "¿A quién priorizas en tu decisión?",
+            options: [
+                { t: "Seguir a la IA", s: {tech:10, soc:-5, eth:-10}, fb: "Confías ciegamente en la técnica. Si el algoritmo tiene sesgos, el impacto en la salud del paciente es tu responsabilidad.", color: "#ef4444" },
+                { t: "Juicio Clínico Humano", s: {tech:5, soc:10, eth:10}, fb: "La tecnología asiste, no sustituye la responsabilidad humana y el cuidado del paciente.", color: "#22c55e" }
+            ]
+        }],
+        abogado: [{
+            title: "Evidencia de Deepfakes",
+            context: "En un caso de custodia, recibes un video que parece real pero sospechas que es generado por IA.",
+            question: "¿Cómo manejas esta nueva frontera tecnológica?",
+            options: [
+                { t: "Presentarlo como prueba", s: {tech:5, soc:-10, eth:-10}, fb: "Arriesgas la justicia por ganar el caso. La tecnología puede ser un instrumento de desinformación jurídica.", color: "#ef4444" },
+                { t: "Exigir peritaje forense digital", s: {tech:10, soc:10, eth:10}, fb: "Fomentas la integridad del sistema legal ante los retos de la tecnología moderna.", color: "#22c55e" }
+            ]
+        }],
+        contador: [{
+            title: "Automatización y Auditoría",
+            context: "Un software detecta 'eficiencia fiscal' que bordea la ilegalidad pero es técnicamente correcto.",
+            question: "¿Avalas el reporte generado automáticamente?",
+            options: [
+                { t: "Avalarlo (Es técnico)", s: {tech:10, soc:-5, eth:-10}, fb: "La eficiencia técnica no justifica la falta de integridad social y transparencia financiera.", color: "#f59e0b" },
+                { t: "Cuestionar y Corregir", s: {tech:5, soc:10, eth:10}, fb: "Tu ética profesional debe supervisar la tecnología para evitar el colapso de la confianza pública.", color: "#22c55e" }
+            ]
+        }],
+        legislador: [{
+            title: "Regulación de Datos Genómicos",
+            context: "Empresas piden acceso a ADN ciudadano para 'investigación pública', pero podrían vender los datos.",
+            question: "¿Apruebas la ley de acceso libre?",
+            options: [
+                { t: "Aprobar para innovar", s: {tech:10, soc:-10, eth:-10}, fb: "Promueves la ciencia rápida, pero dejas a la sociedad vulnerable ante abusos de privacidad irreversibles.", color: "#ef4444" },
+                { t: "Regular con consentimiento", s: {tech:7, soc:10, eth:10}, fb: "Logras el equilibrio CTS: ciencia con control social y protección de derechos humanos.", color: "#22c55e" }
+            ]
+        }],
+        ingeniero: [{
+            title: "Automatización y Desplazamiento Laboral",
+            context: "Has diseñado un sistema de IA que optimiza la producción de una fábrica en un 40%, pero su implementación implica el despido inmediato de 200 empleados locales.",
+            question: "¿Cómo procedes con el despliegue de esta innovación tecnológica?",
+            options: [
+                { t: "Implementación Total Inmediata", s: {tech:15, soc:-15, eth:-10}, fb: "Maximizas la eficiencia técnica y la ganancia económica, pero generas un impacto social negativo devastador en la comunidad local.", 
+                    color: "#ef4444" },
+                { t: "Implementación Gradual con Readiestramiento", s: {tech:8, soc:15, eth:15}, fb: "Excelente balance CTS. Entiendes que la ingeniería debe servir al progreso humano sin destruir el tejido social, priorizando la transición justa.", color: "#22c55e" }
+            ]
+        }]
+    };
+
+    let role = '';
+    let step = 0;
+    let scores = {tech:0, soc:0, eth:0};
+
+    function showSection(id) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function selectRole(r) {
+        role = r; step = 0;
+        scores = {tech:0, soc:0, eth:0};
+        updateDisplay();
+        showSection('scenario');
+        renderScenario();
+    }
+
+    function renderScenario() {
+        const sc = content[role][step];
+        document.getElementById('sc-title').innerText = sc.title;
+        document.getElementById('sc-context').innerText = sc.context;
+        document.getElementById('sc-question').innerText = sc.question;
+        
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        document.getElementById('feedback').style.display = 'none';
+
+        sc.options.forEach((opt, i) => {
+            const div = document.createElement('div');
+            div.className = 'decision-card';
+            div.innerText = opt.t;
+            div.onclick = () => selectOption(i);
+            container.appendChild(div);
+        });
+    }
+
+    function selectOption(i) {
+        const opt = content[role][step].options[i];
+        scores.tech += opt.s.tech;
+        scores.soc += opt.s.soc;
+        scores.eth += opt.s.eth;
+        updateDisplay();
+
+        const fb = document.getElementById('feedback');
+        fb.style.display = 'block';
+        fb.style.borderColor = opt.color;
+        fb.style.color = opt.color;
+        document.getElementById('fb-text').innerText = opt.fb;
+        document.getElementById('options-container').innerHTML = '';
+    }
+
+    function updateDisplay() {
+        document.getElementById('s-tech').innerText = scores.tech;
+        document.getElementById('s-social').innerText = scores.soc;
+        document.getElementById('s-ethical').innerText = scores.eth;
+    }
+
+    function nextStep() {
+        step++;
+        if(content[role][step]) renderScenario();
+        else finish();
+    }
+
+    function finish() {
+        showSection('results');
+        document.getElementById('r-tech').innerText = scores.tech;
+        document.getElementById('r-social').innerText = scores.soc;
+        document.getElementById('r-ethical').innerText = scores.eth;
+
+        const v = document.getElementById('verdict');
+        if(scores.eth >= 10) {
+            v.innerText = "¡Excelente Ciudadano Profesional! Comprendes que la ciencia y la tecnología deben estar al servicio de la justicia y la sociedad.";
+            v.style.color = "#22c55e";
+        } else {
+            v.innerText = "Atención: Tu perfil muestra un desbalance. Priorizar la técnica sobre la ética puede generar riesgos para el desarrollo social sostenible.";
+            v.style.color = "#ef4444";
+        }
+    }
+</script>
+</body>
+</html>
